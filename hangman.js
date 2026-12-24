@@ -3,16 +3,27 @@
 // ב1
 
 // משתנים
-let secretWord = "Apple";
+const words = ["apple", "banana", "orange", "grape", "mango", "peach", "lemon", "cherry", "melon", "kiwi"];
+let guessedLetters = [];
 let hiddenWord = "";
 let wrongGuesses = 0;
 let startDate;
+let secretWord = "";
 const MILLISECONDS_IN_SECOND = 1000;
 const SECONDS_IN_MINUTE = 60;
 
 // 1. start - התחלת משחק
 function start() {
     startDate = new Date();
+    guessedLetters = [];
+    if (words.length > 0) {
+        const randomIndex = Math.floor(Math.random() * words.length);
+        secretWord = words[randomIndex];
+        words.splice(randomIndex, 1);
+    } else {
+        document.body.innerHTML = "<h2>נגמרו המילים במאגר!</h2>";
+         return;
+    }
     hiddenWord = "_".repeat(secretWord.length);
     wrongGuesses = 0;
     render();
@@ -61,9 +72,10 @@ function renderKeyboard() {
 
     for (let i = firstLetter; i <= lastLetter; i++) {
         let letter = String.fromCharCode(i);
-
-        document.body.innerHTML += `<button onclick="chooseLetter('${letter}')">${letter}</button>`;
-    }
+        let disabled = guessedLetters.includes(letter.toLowerCase())
+            ? "disabled='disabled'"
+            : "";
+        document.body.innerHTML += `<button ${disabled} onclick="chooseLetter('${letter}')">${letter}</button>`;    }
 }
 
 
@@ -81,11 +93,13 @@ function render() {
         document.body.innerHTML += `<h2>כל הכבוד! ניצחת!</h2>`;
         document.body.innerHTML += `<p>המילה: ${secretWord}</p>`;
         document.body.innerHTML += `<p>משך המשחק: ${formatDuration(secondsFromDate(startDate))}</p>`;
+        document.body.innerHTML += `<button onclick="start()">משחק חדש</button>`;
     }
     else {
         document.body.innerHTML += `<h2>המשחק נגמר! נפסלת.</h2>`;
         document.body.innerHTML += `<p>המילה: ${secretWord}</p>`;
         document.body.innerHTML += `<p>משך המשחק: ${formatDuration(secondsFromDate(startDate))}</p>`;
+        document.body.innerHTML += `<button onclick="start()">משחק חדש</button>`;
     }
 }
 
@@ -94,27 +108,22 @@ function render() {
 function chooseLetter(letter) {
     let lowerWord = secretWord.toLowerCase();
     let lowerLetter = letter.toLowerCase();
-
     let position = 0;
-
     if (lowerWord.includes(lowerLetter, position)) {
-
         while (lowerWord.includes(lowerLetter, position)) {
-
             position = lowerWord.indexOf(lowerLetter, position);
 
             hiddenWord =
                 hiddenWord.slice(0, position) +
                 secretWord.charAt(position) +
                 hiddenWord.slice(position + 1);
-
             position++;
         }
     }
     else {
         wrongGuesses++;
     }
-
+    guessedLetters.push(lowerLetter);
     render();
 }
 
