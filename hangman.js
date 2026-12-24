@@ -6,13 +6,39 @@
 let secretWord = "Apple";
 let hiddenWord = "";
 let wrongGuesses = 0;
-
+let startDate;
+const MILLISECONDS_IN_SECOND = 1000;
+const SECONDS_IN_MINUTE = 60;
 
 // 1. start - התחלת משחק
 function start() {
+    startDate = new Date();
     hiddenWord = "_".repeat(secretWord.length);
     wrongGuesses = 0;
     render();
+}
+
+function secondsFromDate(date) {
+    return Math.floor((new Date() - date) / MILLISECONDS_IN_SECOND);
+}
+
+function formatDuration(seconds) {
+    const minutes = Math.floor(seconds / SECONDS_IN_MINUTE);
+    const remainingSeconds = seconds % SECONDS_IN_MINUTE;
+
+    if (minutes === 0) {
+        return remainingSeconds === 1 ? "שנייה" : `${remainingSeconds} שניות`;
+    }
+
+    let result = minutes === 1 ? "דקה" : `${minutes} דקות`;
+
+    if (remainingSeconds > 0) {
+        result += remainingSeconds === 1
+            ? " ו-1 שנייה"
+            : ` ו-${remainingSeconds} שניות`;
+    }
+
+    return result;
 }
 
 
@@ -54,10 +80,12 @@ function render() {
     else if (hiddenWord === secretWord) {
         document.body.innerHTML += `<h2>כל הכבוד! ניצחת!</h2>`;
         document.body.innerHTML += `<p>המילה: ${secretWord}</p>`;
+        document.body.innerHTML += `<p>משך המשחק: ${formatDuration(secondsFromDate(startDate))}</p>`;
     }
     else {
         document.body.innerHTML += `<h2>המשחק נגמר! נפסלת.</h2>`;
         document.body.innerHTML += `<p>המילה: ${secretWord}</p>`;
+        document.body.innerHTML += `<p>משך המשחק: ${formatDuration(secondsFromDate(startDate))}</p>`;
     }
 }
 
